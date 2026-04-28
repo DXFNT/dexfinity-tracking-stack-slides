@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tracking Stack 2026 — Dexfinity prezentácia</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Questrial&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+body {
+  font-family: 'Poppins', Arial, sans-serif;
+  color: #1A1A2E;
+  background: #ffffff;
+  line-height: 1.55;
+  font-size: 16px;
+}
+:root {
+  --navy: #05024E;
+  --blue: #0065F7;
+  --teal: #16AB8B;
+  --orange: #ff7f00;
+  --white: #ffffff;
+  --light-bg: #F4F6FC;
+  --text: #1A1A2E;
+  --muted: #6B7280;
+  --border: #E5E7EB;
+  --font-head: 'Questrial', Arial, sans-serif;
+  --font-body: 'Poppins', Arial, sans-serif;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 40px;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  transition: all 0.3s ease;
+}
+nav.dark-mode {
+  background: rgba(5,2,78,0.85);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+nav .logo { height: 72px; transition: opacity 0.3s; }
+nav .logo.dark-only { display: none; }
+nav.dark-mode .logo.light-only { display: none; }
+nav.dark-mode .logo.dark-only { display: block; }
+nav .nav-meta {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+nav.dark-mode .nav-meta { color: rgba(255,255,255,0.7); }
+
+/* DOT NAV */
+.dot-nav {
+  position: fixed;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dot-nav .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(5,2,78,0.2);
+  cursor: pointer;
+  transition: all 0.3s;
+  border: none;
+  display: block;
+}
+.dot-nav .dot:hover { background: var(--blue); }
+.dot-nav .dot.active { background: var(--blue); transform: scale(1.4); }
+body.dark-slide .dot-nav .dot { background: rgba(255,255,255,0.25); }
+body.dark-slide .dot-nav .dot.active { background: var(--blue); }
+
+/* SLIDE BASE */
+.slide {
+  min-height: 100vh;
+  scroll-snap-align: start;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 140px 80px 80px;
+}
+.slide-inner {
+  max-width: 1200px;
+  width: 100%;
+  position: relative;
+  z-index: 2;
+}
+.slide.dark { background: var(--navy); color: var(--white); }
+.slide.light { background: var(--white); color: var(--text); }
+.slide.tinted { background: var(--light-bg); color: var(--text); }
+
+/* CIRCLES */
+.circle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+}
+.circle-outline { border: 2px solid var(--blue); opacity: 0.18; }
+.circle-filled { background: var(--blue); opacity: 0.07; }
+.circle-gradient { background: radial-gradient(circle, var(--blue) 0%, transparent 70%); opacity: 0.12; }
+
+/* FADE IN */
+.fade-up {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.fade-up.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.delay-1 { transition-delay: 0.1s; }
+.delay-2 { transition-delay: 0.2s; }
+.delay-3 { transition-delay: 0.3s; }
+.delay-4 { transition-delay: 0.4s; }
+
+/* TYPOGRAPHY UTILITIES */
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 20px;
+}
+h1 {
+  font-family: var(--font-head);
+  font-size: 72px;
+  line-height: 1.05;
+  font-weight: 400;
+  margin-bottom: 24px;
+  letter-spacing: -1px;
+}
+h2 {
+  font-family: var(--font-head);
+  font-size: 48px;
+  line-height: 1.1;
+  font-weight: 400;
+  margin-bottom: 32px;
+  letter-spacing: -0.5px;
+}
+h3 {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 400;
+  margin-bottom: 8px;
+}
+.lead {
+  font-size: 20px;
+  line-height: 1.55;
+  color: rgba(255,255,255,0.85);
+  max-width: 720px;
+  margin-bottom: 28px;
+}
+.slide.light .lead, .slide.tinted .lead { color: var(--text); }
+.subtitle { font-size: 18px; color: var(--muted); margin-bottom: 16px; }
+.slide.dark .subtitle { color: rgba(255,255,255,0.7); }
+
+/* SLIDE 1 — TITLE */
+.slide-title h1 .accent { color: var(--blue); }
+.slide-title .meta {
+  font-size: 14px;
+  color: rgba(255,255,255,0.6);
+  letter-spacing: 1px;
+  margin-top: 32px;
+}
+.slide-title .meta span { color: var(--blue); font-weight: 600; }
+
+/* SLIDE 2 — STAT */
+.stat-block {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: center;
+}
+.stat-big {
+  font-family: var(--font-head);
+  font-size: 180px;
+  line-height: 0.9;
+  color: var(--orange);
+  font-weight: 400;
+}
+.stat-label {
+  font-size: 18px;
+  color: var(--muted);
+  margin-top: 16px;
+  max-width: 280px;
+}
+.stat-text p { font-size: 17px; margin-bottom: 14px; line-height: 1.55; }
+.stat-text p:last-child { margin-bottom: 0; }
+
+/* SLIDE 3 — SOLUTION HEADLINE */
+.solution-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+.solution-grid .visual {
+  position: relative;
+  height: 380px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.solution-grid .v-circle {
+  position: absolute;
+  border-radius: 50%;
+}
+.solution-grid .v-circle.c1 { width: 320px; height: 320px; border: 2px solid var(--blue); opacity: 0.5; }
+.solution-grid .v-circle.c2 { width: 220px; height: 220px; background: var(--blue); opacity: 0.15; }
+.solution-grid .v-circle.c3 { width: 100px; height: 100px; background: var(--blue); }
+.solution-grid .v-text {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-head);
+  color: var(--white);
+  text-align: center;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* SLIDE 4 — STACK 4 BLOCKS */
+.stack-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+.stack-block {
+  background: var(--white);
+  border-left: 4px solid var(--blue);
+  padding: 28px;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(5,2,78,0.06);
+}
+.stack-block .num {
+  font-family: var(--font-head);
+  font-size: 36px;
+  color: var(--blue);
+  margin-bottom: 8px;
+  font-weight: 400;
+}
+.stack-block h3 { color: var(--navy); font-size: 18px; margin-bottom: 8px; font-family: var(--font-body); font-weight: 600; }
+.stack-block p { font-size: 14px; color: var(--muted); }
+
+/* PATTERN SLIDES */
+.pattern-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 64px;
+  align-items: center;
+}
+.pattern-code {
+  font-family: var(--font-head);
+  font-size: 220px;
+  line-height: 0.85;
+  color: var(--blue);
+  font-weight: 400;
+  text-align: center;
+}
+.pattern-info h2 { font-size: 38px; margin-bottom: 20px; }
+.pattern-info .who {
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+.slide.dark .pattern-info .who { color: rgba(255,255,255,0.7); }
+.pattern-tools {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.pattern-tool {
+  background: rgba(0,101,247,0.08);
+  border-left: 3px solid var(--blue);
+  padding: 12px 16px;
+  border-radius: 4px;
+}
+.slide.dark .pattern-tool { background: rgba(0,101,247,0.15); }
+.pattern-tool .label {
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.pattern-tool .val { font-size: 14px; }
+.pattern-meta {
+  display: flex;
+  gap: 32px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(0,0,0,0.08);
+}
+.slide.dark .pattern-meta { border-top: 1px solid rgba(255,255,255,0.15); }
+.pattern-meta .item .k {
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.slide.dark .pattern-meta .item .k { color: rgba(255,255,255,0.6); }
+.pattern-meta .item .v {
+  font-family: var(--font-head);
+  font-size: 22px;
+  color: var(--blue);
+}
+
+/* VALUE PROPS */
+.value-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.value-card {
+  background: var(--white);
+  border-top: 4px solid var(--teal);
+  padding: 28px;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(5,2,78,0.06);
+}
+.value-card .vc-num {
+  font-family: var(--font-head);
+  font-size: 56px;
+  color: var(--teal);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.value-card h3 { color: var(--navy); font-size: 20px; margin-bottom: 12px; font-family: var(--font-body); font-weight: 600; }
+.value-card p { font-size: 14px; color: var(--muted); line-height: 1.55; }
+
+/* PITFALLS */
+.pitfall-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.pitfall-card {
+  background: rgba(255,127,0,0.08);
+  border: 1px solid rgba(255,127,0,0.3);
+  border-left: 4px solid var(--orange);
+  padding: 24px;
+  border-radius: 8px;
+}
+.pitfall-card .alert {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--orange);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.pitfall-card h3 { color: var(--white); font-size: 18px; margin-bottom: 10px; font-family: var(--font-body); font-weight: 600; line-height: 1.3; }
+.pitfall-card p { font-size: 13px; color: rgba(255,255,255,0.85); line-height: 1.55; }
+
+/* DEBUG LIST */
+.debug-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.debug-item {
+  background: var(--white);
+  padding: 20px;
+  border-radius: 8px;
+  border-left: 3px solid var(--blue);
+  box-shadow: 0 2px 8px rgba(5,2,78,0.04);
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.debug-item .num {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(0,101,247,0.12);
+  color: var(--blue);
+  font-family: var(--font-head);
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.debug-item h3 { font-family: var(--font-body); font-size: 15px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+.debug-item p { font-size: 13px; color: var(--muted); }
+
+/* ACTIONS */
+.action-list { max-width: 760px; }
+.action-item {
+  display: flex;
+  gap: 24px;
+  padding: 20px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+.action-item:last-child { border-bottom: none; }
+.action-item .who-badge {
+  flex-shrink: 0;
+  background: var(--blue);
+  color: var(--white);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-weight: 600;
+  height: 28px;
+  display: flex;
+  align-items: center;
+}
+.action-item h3 { color: var(--white); font-size: 18px; font-family: var(--font-body); font-weight: 500; margin-bottom: 4px; }
+.action-item p { font-size: 14px; color: rgba(255,255,255,0.7); }
+
+/* OUTRO */
+.outro { text-align: center; }
+.outro .tagline {
+  font-family: var(--font-head);
+  font-size: 96px;
+  color: var(--blue);
+  letter-spacing: 16px;
+  text-transform: uppercase;
+  margin-bottom: 32px;
+}
+.outro .footer-meta {
+  font-size: 13px;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 1px;
+}
+.outro .footer-meta a { color: var(--blue); text-decoration: none; }
+
+/* SCROLL HINT */
+.scroll-hint {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  animation: bounce 2s infinite;
+}
+.slide.light .scroll-hint, .slide.tinted .scroll-hint { color: var(--muted); }
+@keyframes bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(8px); }
+}
+
+/* RESPONSIVE */
+@media (max-width: 880px) {
+  .slide { padding: 100px 24px 60px; }
+  nav { padding: 12px 20px; }
+  nav .logo { height: 56px; }
+  .dot-nav { right: 12px; }
+  h1 { font-size: 44px; }
+  h2 { font-size: 32px; }
+  .stat-block, .solution-grid, .stack-grid, .pattern-grid, .value-grid, .pitfall-grid, .debug-grid { grid-template-columns: 1fr; gap: 24px; }
+  .stat-big { font-size: 110px; }
+  .pattern-code { font-size: 140px; }
+  .outro .tagline { font-size: 56px; letter-spacing: 8px; }
+  .pattern-tools { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <img class="logo light-only" src="https://www.dexfinity.com/wp-content/uploads/2021/03/Logo-Small-Light-Landscape@2x.png" alt="Dexfinity">
+  <img class="logo dark-only" src="https://www.dexfinity.com/wp-content/uploads/2021/03/Logo-Small-Dark-Landscape@2x.png" alt="Dexfinity">
+  <div class="nav-meta">Tracking Stack 2026 · Interný brief</div>
+</nav>
+
+<div class="dot-nav" id="dotNav"></div>
+
+<!-- SLIDE 1: TITLE -->
+<section class="slide dark slide-title" data-slide="1">
+  <div class="circle circle-outline" style="width:600px;height:600px;top:-200px;right:-200px"></div>
+  <div class="circle circle-gradient" style="width:500px;height:500px;bottom:-150px;left:-150px"></div>
+  <div class="circle circle-filled" style="width:160px;height:160px;top:30%;right:20%"></div>
+  <div class="slide-inner">
+    <div class="eyebrow fade-up">Interný brief pre sales tím</div>
+    <h1 class="fade-up delay-1">Tracking Stack <span class="accent">2026</span></h1>
+    <p class="lead fade-up delay-2">Prečo Stape SaaS GTM Server Side plus Meta CAPI s event_id deduplication je náš nový default pre každého klienta.</p>
+    <div class="meta fade-up delay-3">Pre <span>Mateja, Petra a Ondreja</span> · 28. apríl 2026 · Author Pavol Adamčák</div>
+  </div>
+  <div class="scroll-hint">Scroll dole</div>
+</section>
+
+<!-- SLIDE 2: PROBLEM -->
+<section class="slide tinted" data-slide="2">
+  <div class="circle circle-outline" style="width:400px;height:400px;top:-100px;left:-150px"></div>
+  <div class="slide-inner">
+    <div class="eyebrow fade-up">Problém</div>
+    <h2 class="fade-up delay-1">Browser only tracking je dnes broken.</h2>
+    <div class="stat-block">
+      <div class="fade-up delay-2">
+        <div class="stat-big">30 až 50%</div>
+        <div class="stat-label">stratených konverzií, ktoré v Ads Manageri nikdy neuvidíme</div>
+      </div>
+      <div class="stat-text fade-up delay-3">
+        <p>iOS 14.5 plus ATT framework blokuje približne 80 percent third party browser trackingu.</p>
+        <p>Ad blockers v Chrome a Firefox blokujú meta pixel script úplne.</p>
+        <p>Safari ITP obmedzuje first party cookies na sedem dní.</p>
+        <p>Optimalizácia kampaní beží na zlých dátach. CPA sa javí horšie. ROAS klesá. Klient stráca dôveru v platformu.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 3: SOLUTION -->
+<section class="slide dark" data-slide="3">
+  <div class="circle circle-outline" style="width:700px;height:700px;top:-250px;right:-250px"></div>
+  <div class="circle circle-filled" style="width:300px;height:300px;bottom:-100px;left:10%"></div>
+  <div class="slide-inner">
+    <div class="solution-grid">
+      <div>
+        <div class="eyebrow fade-up">Naše riešenie</div>
+        <h2 class="fade-up delay-1">Server side tracking cez Conversions API.</h2>
+        <p class="lead fade-up delay-2">Volania idú z customer servera mimo browser kontextu. Ad blockers ich nevidia. iOS ATT sa neaplikuje. Cookie banner ich neblokuje. Toto je dnes technické minimum pre seriózne ad campaigns.</p>
+      </div>
+      <div class="visual fade-up delay-3">
+        <div class="v-circle c1"></div>
+        <div class="v-circle c2"></div>
+        <div class="v-circle c3"></div>
+        <div class="v-text">CAPI</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 4: STACK 4 BLOCKS -->
+<section class="slide tinted" data-slide="4">
+  <div class="slide-inner">
+    <div class="eyebrow fade-up">Náš default stack</div>
+    <h2 class="fade-up delay-1">Štyri stavebné kamene, ktoré nasadíme každému klientovi.</h2>
+    <div class="stack-grid">
+      <div class="stack-block fade-up delay-1">
+        <div class="num">01</div>
+        <h3>Stape SaaS GTM Server Side</h3>
+        <p>Hostovaný server container s custom loaderom proti ad blockerom. Cookie keeper pre Safari ITP. Klient platí 20 až 50 USD mesačne. Žiadny vlastný GCP setup.</p>
+      </div>
+      <div class="stack-block fade-up delay-2">
+        <div class="num">02</div>
+        <h3>Meta CAPI s event_id deduplication</h3>
+        <p>Browser pixel a server CAPI volanie posielajú rovnaký event_id. Meta deduplikuje a vyberie server data s vyšším match quality skóre. Bez dedup nám čísla zdvojnásobia.</p>
+      </div>
+      <div class="stack-block fade-up delay-3">
+        <div class="num">03</div>
+        <h3>Consent Mode v2 podľa GTMS-2</h3>
+        <p>Server tagy majú nastavené adStorageConsent na required. Pre EU traffic bez súhlasu sa nič neodosiela. CMP klienta posiela consent state na server cez Stape Data Tag.</p>
+      </div>
+      <div class="stack-block fade-up delay-4">
+        <div class="num">04</div>
+        <h3>Backend webhook pre purchase eventy</h3>
+        <p>Stripe alebo iný payment processor posiela payment_intent.succeeded webhook na backend. Backend posiela CAPI event s deterministickým event_id purchase_charge_id. Browser pixel môže zlyhať, backend webhook nie.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 5: PATTERN A -->
+<section class="slide light" data-slide="5">
+  <div class="slide-inner">
+    <div class="pattern-grid">
+      <div class="pattern-code fade-up">A</div>
+      <div class="pattern-info">
+        <div class="eyebrow fade-up">Pattern pre e-commerce platformy</div>
+        <h2 class="fade-up delay-1">Shopify, WooCommerce alebo Magento.</h2>
+        <div class="who fade-up delay-2">Klient na štandardnej e-commerce platforme</div>
+        <div class="pattern-tools fade-up delay-3">
+          <div class="pattern-tool"><div class="label">SaaS</div><div class="val">Stape GTM Server Side</div></div>
+          <div class="pattern-tool"><div class="label">Plugin</div><div class="val">Stape natívny plugin pre platformu</div></div>
+          <div class="pattern-tool"><div class="label">Web GTM</div><div class="val">Stape Data Tag</div></div>
+          <div class="pattern-tool"><div class="label">Server GTM</div><div class="val">Stape Facebook tag</div></div>
+        </div>
+        <div class="pattern-meta fade-up delay-4">
+          <div class="item"><div class="k">Effort</div><div class="v">1 až 2 dni</div></div>
+          <div class="item"><div class="k">Spoľahlivosť</div><div class="v">Vysoká</div></div>
+          <div class="item"><div class="k">Cena Stape</div><div class="v">20 až 50 USD/mes</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 6: PATTERN B -->
+<section class="slide tinted" data-slide="6">
+  <div class="slide-inner">
+    <div class="pattern-grid">
+      <div class="pattern-code fade-up">B</div>
+      <div class="pattern-info">
+        <div class="eyebrow fade-up">Pattern pre custom Next.js</div>
+        <h2 class="fade-up delay-1">Next.js landing na Vercel alebo AWS Amplify.</h2>
+        <div class="who fade-up delay-2">Klient bez e-commerce platformy, custom landing page</div>
+        <div class="pattern-tools fade-up delay-3">
+          <div class="pattern-tool"><div class="label">Package</div><div class="val">@rivercode/facebook-conversion-api-nextjs</div></div>
+          <div class="pattern-tool"><div class="label">Klient</div><div class="val">FBPixelScript plus FBPixelProvider</div></div>
+          <div class="pattern-tool"><div class="label">Server</div><div class="val">API route /api/fb-events</div></div>
+          <div class="pattern-tool"><div class="label">ENV</div><div class="val">FB_ACCESS_TOKEN, NEXT_PUBLIC_FB_PIXEL_ID</div></div>
+        </div>
+        <div class="pattern-meta fade-up delay-4">
+          <div class="item"><div class="k">Effort</div><div class="v">1 týždeň</div></div>
+          <div class="item"><div class="k">Spoľahlivosť</div><div class="v">Vysoká s D</div></div>
+          <div class="item"><div class="k">Náklady</div><div class="v">0 USD navyše</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 7: PATTERN C -->
+<section class="slide light" data-slide="7">
+  <div class="slide-inner">
+    <div class="pattern-grid">
+      <div class="pattern-code fade-up">C</div>
+      <div class="pattern-info">
+        <div class="eyebrow fade-up">Pattern pre Laravel</div>
+        <h2 class="fade-up delay-1">Laravel landing alebo full app.</h2>
+        <div class="who fade-up delay-2">PHP Laravel stack klient</div>
+        <div class="pattern-tools fade-up delay-3">
+          <div class="pattern-tool"><div class="label">Package</div><div class="val">esign/laravel-conversions-api</div></div>
+          <div class="pattern-tool"><div class="label">Pod kapotou</div><div class="val">Oficiálny Meta PHP Business SDK</div></div>
+          <div class="pattern-tool"><div class="label">Pattern</div><div class="val">Custom event classes plus middleware</div></div>
+          <div class="pattern-tool"><div class="label">Test events</div><div class="val">CONVERSIONS_API_TEST_CODE</div></div>
+        </div>
+        <div class="pattern-meta fade-up delay-4">
+          <div class="item"><div class="k">Effort</div><div class="v">1 týždeň</div></div>
+          <div class="item"><div class="k">Spoľahlivosť</div><div class="v">Vysoká s D</div></div>
+          <div class="item"><div class="k">Náklady</div><div class="v">0 USD navyše</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 8: PATTERN D -->
+<section class="slide dark" data-slide="8">
+  <div class="circle circle-outline" style="width:500px;height:500px;top:-180px;right:-180px"></div>
+  <div class="circle circle-gradient" style="width:400px;height:400px;bottom:-100px;left:-100px"></div>
+  <div class="slide-inner">
+    <div class="pattern-grid">
+      <div class="pattern-code fade-up" style="color:var(--blue)">D</div>
+      <div class="pattern-info">
+        <div class="eyebrow fade-up">Pattern, ktorý vždy pridáme navrch</div>
+        <h2 class="fade-up delay-1">Stripe first pre purchase eventy.</h2>
+        <div class="who fade-up delay-2">Always on, ako truth source pre platby</div>
+        <div class="pattern-tools fade-up delay-3">
+          <div class="pattern-tool"><div class="label">Trigger</div><div class="val">Stripe payment_intent.succeeded webhook</div></div>
+          <div class="pattern-tool"><div class="label">Workflow</div><div class="val">Async background task, 200 OK okamžite</div></div>
+          <div class="pattern-tool"><div class="label">Event ID</div><div class="val">Deterministický purchase_charge_id</div></div>
+          <div class="pattern-tool"><div class="label">Audit</div><div class="val">n8n alebo Make webhook do Sheet plus Slack</div></div>
+        </div>
+        <div class="pattern-meta fade-up delay-4">
+          <div class="item"><div class="k">Effort</div><div class="v">3 až 5 dní</div></div>
+          <div class="item"><div class="k">Spoľahlivosť</div><div class="v">Najvyššia</div></div>
+          <div class="item"><div class="k">Pridaná hodnota</div><div class="v">+15 percent atribúcie</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 9: VALUE PROPS -->
+<section class="slide tinted" data-slide="9">
+  <div class="slide-inner">
+    <div class="eyebrow fade-up">Čo predávame klientovi</div>
+    <h2 class="fade-up delay-1">Tri value props do proposalu.</h2>
+    <div class="value-grid">
+      <div class="value-card fade-up delay-1">
+        <div class="vc-num">+30%</div>
+        <h3>Vyššia atribúcia konverzií</h3>
+        <p>CAPI zachytí konverzie, ktoré browser pixel stráca kvôli iOS ATT, ad blockerom a Safari ITP. Reálny lift v Ads Manageri po prvom mesiaci nasadenia.</p>
+      </div>
+      <div class="value-card fade-up delay-2">
+        <div class="vc-num">+2 body</div>
+        <h3>Match Quality Score nad 7</h3>
+        <p>Server side dáta posielame s plnými PII, hashed SHA 256 podľa Meta štandardu. Lookalike a retargeting publiká fungujú lepšie. Algoritmus učí rýchlejšie.</p>
+      </div>
+      <div class="value-card fade-up delay-3">
+        <div class="vc-num">100%</div>
+        <h3>GDPR a Consent Mode v2 ready</h3>
+        <p>Žiadny GDPR risk z neoprávneného odosielania dát. EU klienti sú audit safe. Klientov právnik nemá problém s implementáciou.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 10: PITFALLS -->
+<section class="slide dark" data-slide="10">
+  <div class="circle circle-outline" style="width:600px;height:600px;top:-200px;left:-200px"></div>
+  <div class="slide-inner">
+    <div class="eyebrow fade-up" style="color:var(--orange)">Pozor na</div>
+    <h2 class="fade-up delay-1">Tri pitfally, ktoré pri nasadení vždy riešime.</h2>
+    <div class="pitfall-grid">
+      <div class="pitfall-card fade-up delay-1">
+        <div class="alert">Risk 01</div>
+        <h3>Pixel plus CAPI bez dedup rovná sa zdvojené počty</h3>
+        <p>Bez zhodného event_id v oboch volaniach Meta započíta event 2 krát. CPA klesne na polovicu len kvôli zlej technike. Vždy dedup od dňa jedna.</p>
+      </div>
+      <div class="pitfall-card fade-up delay-2">
+        <div class="alert">Risk 02</div>
+        <h3>Default optional consent v Stape templates</h3>
+        <p>Stape Facebook tag má default adStorageConsent nastavený na optional. To znamená, že tag pošle dáta vždy, ignoruje súhlas. Pre EU klienta okamžitý GDPR breach.</p>
+      </div>
+      <div class="pitfall-card fade-up delay-3">
+        <div class="alert">Risk 03</div>
+        <h3>Stripe webhook timeout zo synchrónneho CAPI volania</h3>
+        <p>Stripe má krátky webhook timeout. Ak backend čaká na Meta API odpoveď synchronne, Stripe pošle webhook 2 alebo 3 krát. Vznikajú zombie ordery. Vždy async background task.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 11: DEBUG STACK -->
+<section class="slide tinted" data-slide="11">
+  <div class="slide-inner">
+    <div class="eyebrow fade-up">Prevádzka</div>
+    <h2 class="fade-up delay-1">Debug stack, ktorý používame.</h2>
+    <div class="debug-grid">
+      <div class="debug-item fade-up delay-1">
+        <div class="num">1</div>
+        <div><h3>Meta Pixel Helper</h3><p>Chrome extension. Vidí všetky fbq calls v reálnom čase.</p></div>
+      </div>
+      <div class="debug-item fade-up delay-1">
+        <div class="num">2</div>
+        <div><h3>Meta Events Manager Test Events</h3><p>test_event_code v payload. Production data zostávajú nedotknuté.</p></div>
+      </div>
+      <div class="debug-item fade-up delay-2">
+        <div class="num">3</div>
+        <div><h3>Meta Events Manager Diagnostics</h3><p>Match Quality Score. Cieľ vyše 7 z 10.</p></div>
+      </div>
+      <div class="debug-item fade-up delay-2">
+        <div class="num">4</div>
+        <div><h3>GTM Server Preview console logs</h3><p>Stape GTMS 3 JSON formát. Trace_id stitching.</p></div>
+      </div>
+      <div class="debug-item fade-up delay-3">
+        <div class="num">5</div>
+        <div><h3>BigQuery logging GTMS 7</h3><p>Pre enterprise klientov. Partitioned by day, clustered by tag_name.</p></div>
+      </div>
+      <div class="debug-item fade-up delay-3">
+        <div class="num">6</div>
+        <div><h3>Make alebo n8n audit hook</h3><p>Stripe to CAPI gateway log do Sheet plus Slack alert pri Meta API errore.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 12: ACTION ITEMS -->
+<section class="slide dark" data-slide="12">
+  <div class="circle circle-outline" style="width:500px;height:500px;bottom:-200px;right:-150px"></div>
+  <div class="slide-inner">
+    <div class="eyebrow fade-up">Čo treba spraviť</div>
+    <h2 class="fade-up delay-1">Akcie pre tím tento mesiac.</h2>
+    <div class="action-list">
+      <div class="action-item fade-up delay-1">
+        <div class="who-badge">Matej · Peter</div>
+        <div>
+          <h3>Stape partner program</h3>
+          <p>Overiť či máme reseller commission alebo treba zazmluvniť. Určí, či pridáme Stape ako billable line v proposale.</p>
+        </div>
+      </div>
+      <div class="action-item fade-up delay-2">
+        <div class="who-badge">Sales tím</div>
+        <div>
+          <h3>Rozšíriť proposal template</h3>
+          <p>Pridať sekciu Tracking stack s patternom A až D a odhadom ceny Stape podľa traffic tiera klienta.</p>
+        </div>
+      </div>
+      <div class="action-item fade-up delay-3">
+        <div class="who-badge">Ondrej · Peter</div>
+        <div>
+          <h3>Audit existujúceho portfólia</h3>
+          <p>Ktorí klienti majú len pixel a chýba im CAPI? Upsell opportunity Q2 2026 bez nového leadu.</p>
+        </div>
+      </div>
+      <div class="action-item fade-up delay-4">
+        <div class="who-badge">Pavol</div>
+        <div>
+          <h3>Stape MCP server test</h3>
+          <p>Otestovať google-tag-manager-mcp-server na vlastnom GTM containeri. Vie AI assistant spravovať klientske containers cez chat?</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 13: OUTRO -->
+<section class="slide dark" data-slide="13">
+  <div class="circle circle-outline" style="width:800px;height:800px;top:-300px;left:-300px"></div>
+  <div class="circle circle-gradient" style="width:600px;height:600px;bottom:-200px;right:-200px"></div>
+  <div class="circle circle-filled" style="width:200px;height:200px;top:20%;right:25%"></div>
+  <div class="slide-inner outro">
+    <div class="eyebrow fade-up">Dexfinity 2026</div>
+    <div class="tagline fade-up delay-1">Go Beyond</div>
+    <p class="lead fade-up delay-2" style="max-width:600px;margin:0 auto 32px;color:rgba(255,255,255,0.85)">Tracking nie je technická povinnosť. Je to obchodný leverage, ktorý odlišuje seriózneho marketing partnera od vendor.</p>
+    <div class="footer-meta fade-up delay-3">
+      Repo <a href="https://github.com/DXFNT/dexfinity-tracking-stack-slides">github.com/DXFNT/dexfinity-tracking-stack-slides</a><br>
+      Onepage <a href="https://dxfnt.github.io/dexfinity-tracking-stack-2026/">dxfnt.github.io/dexfinity-tracking-stack-2026</a>
+    </div>
+  </div>
+</section>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const dotNav = document.getElementById('dotNav');
+const nav = document.getElementById('nav');
+
+// Build dot nav
+slides.forEach((s, i) => {
+  const dot = document.createElement('button');
+  dot.className = 'dot';
+  dot.dataset.target = i;
+  dot.addEventListener('click', () => s.scrollIntoView({ behavior: 'smooth' }));
+  dotNav.appendChild(dot);
+});
+const dots = document.querySelectorAll('.dot');
+
+// Fade in observer
+const fadeObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('.fade-up').forEach(el => fadeObserver.observe(el));
+
+// Active slide observer + nav color
+const activeObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+      const idx = Array.from(slides).indexOf(entry.target);
+      dots.forEach(d => d.classList.remove('active'));
+      if (dots[idx]) dots[idx].classList.add('active');
+      const isDark = entry.target.classList.contains('dark');
+      nav.classList.toggle('dark-mode', isDark);
+      document.body.classList.toggle('dark-slide', isDark);
+    }
+  });
+}, { threshold: [0.5] });
+slides.forEach(s => activeObserver.observe(s));
+
+// Keyboard nav
+document.addEventListener('keydown', (e) => {
+  const current = Array.from(slides).findIndex(s => {
+    const r = s.getBoundingClientRect();
+    return r.top >= -100 && r.top < window.innerHeight / 2;
+  });
+  if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+    e.preventDefault();
+    if (slides[current + 1]) slides[current + 1].scrollIntoView({ behavior: 'smooth' });
+  }
+  if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+    e.preventDefault();
+    if (slides[current - 1]) slides[current - 1].scrollIntoView({ behavior: 'smooth' });
+  }
+});
+</script>
+
+</body>
+</html>
